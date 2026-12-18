@@ -3,62 +3,7 @@ import json
 
 import pytest
 
-class Blockchain:
-    def __init__(self, difficulty: int = 3):
-        self.difficulty = difficulty
-        self.chain = []
-        self.new_block([], previous_hash="000")
-        
-    @staticmethod
-    def hash_block(block):
-        block_copy = block.copy()
-        if "hash" in block_copy:
-            del block_copy["hash"]
-        return hashlib.sha256(json.dumps(block_copy, sort_keys=True).encode()).hexdigest()
-        
-    def proof_of_work(self, block):
-        block["nonce"] = 0
-        attempts = 0
-        while True:
-            attempts += 1
-            h = self.hash_block(block)
-            if h.startswith("0" * self.difficulty):
-                block["hash"] = h
-                return attempts
-            block["nonce"] += 1
-            
-    def new_block(self, transactions, previous_hash=None):
-        if not previous_hash and self.chain:
-            previous_hash = self.chain[-1]["hash"]
-        block = {
-            "index": len(self.chain),
-            "transactions": transactions,
-            "previous_hash": previous_hash,
-        }
-        self.proof_of_work(block)
-        self.chain.append(block)
-        return block
-        
-    def chain_valid(self):
-        for i in range(1, len(self.chain)):
-            block = self.chain[i]
-            prev = self.chain[i-1]
-            if block["previous_hash"] != prev["hash"]:
-                return False
-            if not self.hash_block(block).startswith("0" * self.difficulty):
-                return False
-            if block.get("hash") != self.hash_block(block):
-                return False
-        return True
-        
-    def tambang_ulang_dari(self, index):
-        usaha = 0
-        for i in range(index, len(self.chain)):
-            if i > 0:
-                self.chain[i]["previous_hash"] = self.chain[i-1]["hash"]
-            usaha += self.proof_of_work(self.chain[i])
-        return usaha
-
+from level05_pow_nonce import Blockchain
 
 
 @pytest.fixture
